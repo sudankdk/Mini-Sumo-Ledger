@@ -25,10 +25,66 @@ type AccountRepository interface {
 
 	// ListAccounts retrieves a list of all accounts.
 	ListAccounts(ctx context.Context, args *helper.ListArgs) ([]*domain.Account, error)
+
+	// ListAccountsByLedger retrieves a list of accounts for a specific ledger.
+	ListAccountsByLedger(ctx context.Context, ledgerId uuid.UUID, args *helper.ListArgs) ([]*domain.Account, error)
 }
 
 type accountRepo struct {
 	db *connection.DB
+}
+
+// ListAccountsByLedger implements [AccountRepository].
+func (a *accountRepo) ListAccountsByLedger(ctx context.Context, ledgerId uuid.UUID, args *helper.ListArgs) ([]*domain.Account, error) {
+	if args.Limit <= 0 {
+		args.Limit = 20
+	}
+
+	if args.Offset < 0 {
+		args.Offset = 0
+	}
+	if args.SortBy == "" {
+		args.SortBy = "created_at"
+	}
+
+	query := `
+	SELECT id, code, name, type, description, is_active, parent_id, ledger_id, created_at, updated_at 
+	FROM accounts 
+	WHERE ledger_id = $1
+	ORDER BY ` + args.SortBy + ` DESC 
+	LIMIT $2 OFFSET $3
+	`
+
+	rows, err := a.db.Pool.Query(ctx, query, ledgerId, args.Limit, args.Offset)
+	if err != nil {
+		log.Printf("Error listing Accounts by Ledger %s: %v", ledgerId, err)
+		return nil, err
+	}
+	defer rows.Close()
+
+	var accounts []*domain.Account
+	for rows.Next() {
+		var account domain.Account
+		err := rows.Scan(
+			&account.Id,
+			&account.Code,
+			&account.Name,
+			&account.Type,
+			&account.Description,
+			&account.IsActive,
+			&account.ParentId,
+			&account.LedgerId,
+			&account.CreatedAt,
+			&account.UpdatedAt,
+		)
+		if err != nil {
+			log.Printf("Error scanning Account by Ledger %s: %v", ledgerId, err)
+			return nil, err
+		}
+		accounts = append(accounts, &account)
+	}
+
+	return accounts, nil
 }
 
 func (a *accountRepo) CreateAccount(ctx context.Context, account *domain.Account) error {
