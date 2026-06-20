@@ -1,0 +1,78 @@
+basePath: /api/v1
+definitions:
+  dto.CreateLedgerRequest:
+    properties:
+      base_currency:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+      status:
+        enum:
+        - active
+        - inactive
+        type: string
+    required:
+    - base_currency
+    - name
+    - status
+    type: object
+  dto.CreateLedgerResponse:
+    properties:
+      message:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: This is the API documentation for the Mini-Sumo-Ledger application,
+    which provides a simple financial ledger management system. The API allows users
+    to create, retrieve, update, and delete ledgers, as well as manage transactions
+    and accounts within those ledgers. The documentation includes details on the available
+    endpoints, request and response formats, and authentication requirements.
+  title: Mini-Sumo-Ledger API
+  version: "1.0"
+paths:
+  /ledgers:
+    post:
+      consumes:
+      - application/json
+      description: Create a new ledger with the provided details
+      parameters:
+      - description: Ledger details
+        in: body
+        name: ledger
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateLedgerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.CreateLedgerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new ledger
+      tags:
+      - Ledgers
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

@@ -12,3 +12,6 @@ migrate-down:
 
 migration:
 	goose -dir internal/db/migrations create $(name) sql
+
+swagger:
+	swag init -g cmd/mini-sumo-ledger/main.go -o ./docs
