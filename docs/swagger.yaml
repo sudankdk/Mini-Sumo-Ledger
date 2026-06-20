@@ -1,5 +1,28 @@
 basePath: /api/v1
 definitions:
+  domain.Ledger:
+    properties:
+      base_currency:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      status:
+        enum:
+        - active
+        - inactive
+        type: string
+      updated_at:
+        type: string
+    required:
+    - base_currency
+    - status
+    type: object
   dto.CreateLedgerRequest:
     properties:
       base_currency:
@@ -23,6 +46,42 @@ definitions:
       message:
         type: string
     type: object
+  dto.DeleteLedgerResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  dto.GetLedgerResponse:
+    properties:
+      base_currency:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dto.UpdateLedgerRequest:
+    properties:
+      base_currency:
+        type: string
+      description:
+        type: string
+      status:
+        type: string
+    type: object
+  dto.UpdateLedgerResponse:
+    properties:
+      message:
+        type: string
+    type: object
 host: localhost:8080
 info:
   contact: {}
@@ -35,6 +94,47 @@ info:
   version: "1.0"
 paths:
   /ledgers:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a list of all ledgers with optional pagination and sorting
+      parameters:
+      - description: Limit the number of ledgers returned
+        in: query
+        name: limit
+        type: integer
+      - description: Offset for pagination
+        in: query
+        name: offset
+        type: integer
+      - description: Sort by field (e.g., created_at)
+        in: query
+        name: sort_by
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Ledger'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List all ledgers
+      tags:
+      - Ledgers
     post:
       consumes:
       - application/json
@@ -66,6 +166,127 @@ paths:
               type: string
             type: object
       summary: Create a new ledger
+      tags:
+      - Ledgers
+  /ledgers/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a ledger by its ID
+      parameters:
+      - description: Ledger ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.DeleteLedgerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a ledger
+      tags:
+      - Ledgers
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a ledger by its ID
+      parameters:
+      - description: Ledger ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.GetLedgerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get a ledger by ID
+      tags:
+      - Ledgers
+    put:
+      consumes:
+      - application/json
+      description: Update the details of an existing ledger
+      parameters:
+      - description: Ledger ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated ledger details
+        in: body
+        name: ledger
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateLedgerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UpdateLedgerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update a ledger
       tags:
       - Ledgers
 schemes:

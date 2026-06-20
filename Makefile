@@ -14,4 +14,8 @@ migration:
 	goose -dir internal/db/migrations create $(name) sql
 
 swagger:
-	swag init -g cmd/mini-sumo-ledger/main.go -o ./docs
+	swag init \
+  -g cmd/mini-sumo-ledger/main.go \
+  -o ./docs \
+  --parseInternal \
+  ./cmd/... ./internal/...

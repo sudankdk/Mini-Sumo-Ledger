@@ -71,16 +71,21 @@ func (l *ledgerService) ListLedgers(ctx context.Context, args *helper.ListArgs) 
 // UpdateLedger implements [LedgerService].
 func (l *ledgerService) UpdateLedger(ctx context.Context, id string, ledger *dto.UpdateLedgerRequest) error {
 	log.Printf("Updating Ledger %s in service", id)
-	_, err := l.GetLedgerByID(ctx, id)
+	led, err := l.GetLedgerByID(ctx, id)
 	if err != nil {
 		return err
 	}
-	domainLedger := &domain.Ledger{
-		Description:  ledger.Description,
-		BaseCurrency: ledger.BaseCurrency,
-		Status:       ledger.Status,
+	if ledger.Description != "" {
+		led.Description = ledger.Description
 	}
-	return l.repo.UpdateLedger(ctx, domainLedger)
+	if ledger.BaseCurrency != "" {
+		led.BaseCurrency = ledger.BaseCurrency
+	}
+	if ledger.Status != "" {
+		led.Status = ledger.Status
+	}
+
+	return l.repo.UpdateLedger(ctx, led)
 }
 
 // NewLedgerService creates a new instance of LedgerService.

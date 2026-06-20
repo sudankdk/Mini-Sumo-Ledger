@@ -44,6 +44,10 @@ func NewRouteHandler(handler *RouteHandler) http.Handler {
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Route("/ledgers", func(r chi.Router) {
 			r.Post("/", handler.LedgerHandler.CreateLedger)
+			r.Get("/", handler.LedgerHandler.ListLedgers)
+			r.Get("/{id}", handler.LedgerHandler.GetLedgerByID)
+			r.Put("/{id}", handler.LedgerHandler.UpdateLedger)
+			r.Delete("/{id}", handler.LedgerHandler.DeleteLedger)
 		})
 	})
 	return r
